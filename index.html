@@ -7,6 +7,37 @@ if(!L.getItem('bundle_sho_unlocked_v1')&&n(['sansu','kokugo-sho','kanji','rika-s
 if(L.getItem('bundle_unlocked_v1')!=='true'&&n(['math','english','science','kokugo','shakai','history'],'true')>=4){L.setItem('bundle_unlocked_v1','true');window.__autoSet='chu'}}catch(e){}})();</script>
 
 <meta charset="UTF-8">
+<script>/* 学びのミカタ：きょうだい切りかえ（進み具合を子どもごとに保存）
+   ・1人目は今までと同じ保存場所を使うので、これまでの記録はそのまま
+   ・2人目以降は保存名のうしろに「@p2」などをつけて、別々に保存
+   ・購入・体験の情報は家族で共通 */
+(function(){
+ var PL='mikata_kids_v1',CU='mikata_cur_v1';
+ var RX=/^(sansu|kokugo-sho|kanji|eigo|shakai-sho|rika-sho|math|english|science|kokugo|shakai|history|kids|mikata_map)_/;
+ var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+ function raw(k){try{return g.call(localStorage,k)}catch(e){return null}}
+ function cur(){var c=raw(CU);return c&&c!=='p1'?c:'p1'}
+ function map(k){k=String(k);var c=cur();if(c==='p1'||!RX.test(k)||/_sound$/.test(k))return k;return k+'@'+c}
+ S.getItem=function(k){return g.call(this,this===localStorage?map(k):k)};
+ S.setItem=function(k,v){return s.call(this,this===localStorage?map(k):k,v)};
+ S.removeItem=function(k){return r.call(this,this===localStorage?map(k):k)};
+ var COLORS=['#58cc02','#1cb0f6','#ff9600','#ce82ff','#ff4b4b'];
+ window.MKF={
+  list:function(){var l=null;try{l=JSON.parse(raw(PL))}catch(e){}if(!l||!l.length)l=[{id:'p1',name:'',c:COLORS[0]}];return l},
+  save:function(l){try{s.call(localStorage,PL,JSON.stringify(l))}catch(e){}},
+  cur:cur,
+  me:function(){var c=cur(),l=this.list();for(var i=0;i<l.length;i++)if(l[i].id===c)return l[i];return l[0]},
+  use:function(id){try{s.call(localStorage,CU,id)}catch(e){}location.reload()},
+  add:function(name){var l=this.list(),n=1;l.forEach(function(p){var m=+String(p.id).slice(1);if(m>=n)n=m+1});
+   var p={id:'p'+n,name:name,c:COLORS[(l.length)%COLORS.length]};l.push(p);this.save(l);return p},
+  rename:function(id,name){var l=this.list();l.forEach(function(p){if(p.id===id)p.name=name});this.save(l)},
+  remove:function(id){if(id==='p1')return;var l=this.list().filter(function(p){return p.id!==id});this.save(l);
+   try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.slice(-(id.length+1))==='@'+id)r.call(localStorage,k)}}catch(e){}
+   if(cur()===id){try{s.call(localStorage,CU,'p1')}catch(e){}}},
+  raw:raw,COLORS:COLORS
+ };
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>理科｜学びのミカタ</title>
 <meta name="description" content="中学理科の要点と問題。1単元5問、学習の道で進める理科アプリ。">
@@ -257,6 +288,18 @@ body.navon .bnav{display:flex}
 body:not(.home) .hint,body:not(.home) .trial{display:none}
 .hint button{color:#afafaf;font-size:20px;display:flex}
 @media (min-width:600px){.qtext{font-size:22px}}
+
+/* まちがえた理由 */
+.why{background:rgba(255,255,255,.75);border-radius:12px;padding:8px 10px;margin-bottom:8px;line-height:1.6}
+.whyh{display:block;font-weight:800;font-size:13px;opacity:.75;margin-bottom:2px}
+.ans{margin-bottom:6px}
+.sth{font-weight:800;font-size:13px;opacity:.75;margin:2px 0 4px}
+.steps{margin:0;padding-left:1.4em;line-height:1.6}
+.steps li{margin:2px 0}
+.calc{background:rgba(255,255,255,.75);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.ceq{font-size:18px;font-weight:800;letter-spacing:.02em;line-height:1.5}
+.cnt{font-size:13px;opacity:.8;padding-left:2px;line-height:1.5}
+.tip{margin-top:6px;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1170,6 +1213,191 @@ Object.assign(CK,{
 
 </script>
 <script>
+/* まちがえた子向けの解説（中学理科）：w = えらんだ答えごとの理由、calc = 計算の流れ、st = 考え方の順番、tip = ひと言 */
+const XPL={
+'花のつくり':[
+ {w:{'受精':'受精は、花粉からのびた管が胚珠にとどいて、卵細胞と精細胞が合体すること。花粉が柱頭に「つく」ところまでは受粉だよ。','発芽':'発芽は、種子から芽や根が出ること。花のつくりの話ではないよ。','蒸散':'蒸散は、葉の気孔から水が水蒸気として出ていくこと。花粉とは関係ないよ。'},
+  st:['花粉が めしべの柱頭に つく → 受粉','受粉のあと、子房は果実に、胚珠は種子に育つ'],tip:'「粉を受けとる」で受粉、と覚えよう。'},
+ {w:{'種子':'種子になるのは、子房の中にある胚珠のほう。子房は外側で、果実になるよ。','花弁':'花弁（花びら）は受粉後、ふつうはかれて落ちるよ。','根':'根は花の部分ではないよ。子房はめしべの根もとのふくらみ。'},
+  st:['子房（めしべの根もとのふくらみ）→ 果実','胚珠（子房の中の粒）→ 種子'],tip:'外側の子房が「実」、中の胚珠が「種」。リンゴを切った断面を思い出そう。'},
+ {w:{'花弁 → がく → めしべ → おしべ':'いちばん外側は花弁ではなく、がく。花弁はがくの内側にあるよ。','めしべ → おしべ → 花弁 → がく':'これは内側から外側の順。問題は「外側から」なので逆だよ。','がく → おしべ → 花弁 → めしべ':'がくの次は花弁。おしべは花弁の内側にあるよ。'},
+  st:['いちばん外：がく（花をささえる）','その内側：花弁（花びら）','その内側：おしべ','中心：めしべ']},
+ {w:{'裸子植物':'裸子植物は胚珠が「むき出し」の植物（マツなど）。子房に包まれているのは被子植物だよ。','シダ植物':'シダ植物は種子をつくらず胞子でふえるので、胚珠がないよ。','コケ植物':'コケ植物も胞子でふえる植物で、胚珠はないよ。'},
+  st:['胚珠が子房に「包まれて」いる → 被子植物','胚珠が「むき出し（裸）」→ 裸子植物'],tip:'「被」は「かぶる・おおう」という意味。'},
+ {w:{'子房':'マツなどの裸子植物には子房がないよ。だから胚珠がむき出しになっている。','花粉のう':'花粉のうは雄花のりん片にあって、花粉が入っているところ。雌花にあるのは胚珠だよ。','柱頭':'柱頭は被子植物のめしべの先。マツの雌花には柱頭はないよ。'},
+  st:['マツは裸子植物 → 子房がない','雌花のりん片：胚珠がむき出し','雄花のりん片：花粉のう（花粉が入っている）']}
+],
+'植物の分類':[
+ {w:{'網状脈':'網状脈（あみの目のような葉脈）は双子葉類の特徴。単子葉類はまっすぐ平行だよ。','葉脈はない':'単子葉類にも葉脈はあるよ。並び方が平行になっている。','放射状':'葉脈の並び方は「平行脈」か「網状脈」で分けるよ。'},
+  st:['単子葉類（子葉1枚）→ 平行脈・ひげ根','双子葉類（子葉2枚）→ 網状脈・主根と側根'],tip:'トウモロコシやイネの葉は、すじがまっすぐ平行。'},
+ {w:{'アブラナ':'アブラナは双子葉類なので、主根と側根をもつよ。','ヒマワリ':'ヒマワリは双子葉類なので、太い主根から側根が出るよ。','タンポポ':'タンポポも双子葉類。太い主根があるよ。'},
+  st:['ひげ根 → 単子葉類','単子葉類の例：トウモロコシ、イネ、ユリ','アブラナ・ヒマワリ・タンポポは双子葉類']},
+ {w:{'種子':'種子でふえるのは種子植物（被子植物・裸子植物）。シダ植物は種子をつくらないよ。','球根':'球根でふえるのはチューリップなどの一部の種子植物。シダ植物は胞子でふえる。','花粉':'花粉は種子植物が受粉に使うもの。シダ植物は花をさかせないよ。'},
+  st:['種子をつくる → 種子植物','種子をつくらない → シダ植物・コケ植物 → 胞子でふえる'],tip:'シダの葉のうらにある茶色の粒（胞子のう）に胞子が入っているよ。'},
+ {w:{'シダ植物':'シダ植物には根・茎・葉の区別があるよ。区別がないのはコケ植物。','裸子植物':'裸子植物（マツなど）は根・茎・葉の区別がはっきりあるよ。','双子葉類':'双子葉類は根・茎・葉がはっきり分かれているよ。'},
+  st:['根・茎・葉の区別がある：種子植物、シダ植物','区別がない：コケ植物（仮根で体を固定）']},
+ {w:{'単子葉類':'単子葉類は子葉が1枚。「単」は「ひとつ」の意味だよ。','裸子植物':'裸子植物は胚珠がむき出しのなかま。子葉の枚数で分けるのは被子植物の中の話だよ。','シダ植物':'シダ植物は種子をつくらないので、子葉もないよ。'},
+  st:['被子植物を子葉の数で分ける','子葉1枚 → 単子葉類','子葉2枚 → 双子葉類']}
+],
+'動物の分類':[
+ {w:{'卵生':'卵生は、親が卵をうんで、卵から子がかえるうまれ方。母親の体内で育てるのは胎生だよ。','分裂':'分裂は、体が2つに分かれてふえるふえ方（ゾウリムシなど）。','出芽':'出芽は、体の一部がふくらんで新しい個体になるふえ方（酵母菌など）。'},
+  st:['母親の体内である程度育ててからうむ → 胎生（ホニュウ類）','卵をうむ → 卵生（魚類・両生類・ハチュウ類・鳥類）']},
+ {w:{'魚類と両生類':'魚類と両生類は、まわりの温度によって体温が変わる変温動物だよ。','ハチュウ類と鳥類':'鳥類は恒温動物だけど、ハチュウ類は変温動物だよ。','両生類とホニュウ類':'ホニュウ類は恒温動物だけど、両生類は変温動物だよ。'},
+  st:['恒温動物：体温がほぼ一定 → 鳥類・ホニュウ類','変温動物：まわりの温度で体温が変わる → 魚類・両生類・ハチュウ類'],tip:'羽毛や毛があるなかま＝恒温動物、と覚えるとわかりやすい。'},
+ {w:{'ハチュウ類':'ハチュウ類なのはヤモリのほう。イモリは水辺にすむ両生類だよ。','魚類':'イモリはえらではなく、成体は肺と皮ふで呼吸するので魚類ではないよ。','ホニュウ類':'イモリは卵をうむので、胎生のホニュウ類ではないよ。'},
+  st:['イモリ：水辺にすみ、皮ふがしめっている → 両生類','ヤモリ：陸にすみ、うろこがある → ハチュウ類'],tip:'「イモリは井戸（水）を守る、ヤモリは家を守る」と覚えよう。'},
+ {w:{'軟体動物':'軟体動物（イカ・貝など）には節がなく、外とう膜をもつよ。','ホニュウ類':'ホニュウ類は背骨をもつセキツイ動物。外骨格はないよ。','両生類':'両生類も背骨をもつセキツイ動物で、外骨格はないよ。'},
+  st:['背骨がない動物（無セキツイ動物）の中で','外骨格があり、体やあしに節がある → 節足動物（昆虫類・甲殻類）']},
+ {w:{'節足動物':'節足動物は外骨格と節をもつなかま。イカやアサリには節がないよ。','魚類':'魚類は背骨をもつセキツイ動物。イカやアサリには背骨がないよ。','ハチュウ類':'ハチュウ類は背骨をもつセキツイ動物だよ。'},
+  st:['背骨がない動物の中で','外とう膜で内臓がおおわれている → 軟体動物（イカ・タコ・貝）']}
+],
+'物質の性質と密度':[
+ {w:{'200 g/cm³':'40 × 5 とかけ算をしてしまったね。密度は「質量 ÷ 体積」だよ。','0.125 g/cm³':'5 ÷ 40 と、わる順番が逆になったね。質量を体積でわるよ。','45 g/cm³':'40 ＋ 5 とたしてしまったね。密度はわり算で求めるよ。'},
+  calc:['密度 ＝ 質量 ÷ 体積','40 ÷ 5','8 g/cm³'],tip:'密度は「1cm³あたり何gか」。単位 g/cm³ の「/」はわり算の意味だよ。'},
+ {w:{'3.7 g':'2.7 ＋ 1 のように、かけ算になっていないね。質量は「密度 × 体積」。','0.27 g':'10 でわってしまったね。体積が10cm³なら、10倍するよ。','270 g':'2.7 × 100 になっているよ。体積は10cm³なので、×10。'},
+  calc:['質量 ＝ 密度 × 体積','2.7 × 10','27 g'],tip:'1cm³で2.7gなら、10cm³ではその10倍。'},
+ {w:{'無機物':'無機物は、有機物以外の物質（食塩・ガラス・金属など）。燃やしても二酸化炭素は出ないよ。','金属':'金属は燃えても二酸化炭素は出ないよ。炭素をふくむのは有機物。','酸化物':'酸化物は物質が酸素と結びついたもの。問題は「炭素をふくむ物質」の名前だよ。'},
+  st:['炭素をふくみ、燃やすと二酸化炭素が出る → 有機物','それ以外 → 無機物'],tip:'例外：炭素や二酸化炭素そのものは無機物としてあつかうよ。'},
+ {w:{'電気をよく通す':'電気をよく通すのは、すべての金属に共通する性質だよ。','みがくと光る':'みがくと光る（金属光沢）は、すべての金属に共通する性質だよ。','たたくと広がる':'たたくと広がる・引っぱるとのびるのも、金属に共通する性質だよ。'},
+  st:['金属に共通：電気・熱をよく通す、みがくと光る、たたくと広がる','磁石につくのは鉄・ニッケルなど一部だけ（アルミニウムや銅はつかない）']},
+ {w:{'密度1.2g/cm³の物質':'水（1.0g/cm³）より密度が大きいので、しずむよ。','密度2.7g/cm³の物質':'水より密度がずっと大きいので、しずむよ。','密度7.9g/cm³の物質':'これは鉄くらいの密度。水よりずっと大きいので、しずむよ。'},
+  st:['液体より密度が小さい → 浮く','液体より密度が大きい → しずむ','水は1.0g/cm³なので、1.0より小さい 0.9g/cm³ が浮く']}
+],
+'気体の性質':[
+ {w:{'酸素':'酸素は石灰水を白くにごらせないよ。酸素はものを燃やすはたらきがある気体。','水素':'水素は石灰水をにごらせないよ。水素は火をつけるとポンと音を立てて燃える。','窒素':'窒素は石灰水をにごらせないよ。空気の約78%をしめる、反応しにくい気体。'},
+  st:['石灰水が白くにごる → 二酸化炭素','火のついた線香が激しく燃える → 酸素','マッチの火を近づけるとポンと燃える → 水素']},
+ {w:{'二酸化炭素':'二酸化炭素の中では線香の火は消えるよ。','窒素':'窒素の中でも線香の火は消えるよ。窒素にはものを燃やすはたらきがない。','アンモニア':'アンモニアにはものを燃やすはたらきはないよ。鼻をさすにおいが特徴。'},
+  st:['ものを燃やすはたらき（助燃性）がある → 酸素','酸素自体は燃えない、ほかのものを燃やすのを助ける']},
+ {w:{'酸素':'酸素が出るのは、二酸化マンガンにオキシドール（過酸化水素水）を加えたとき。','二酸化炭素':'二酸化炭素が出るのは、石灰石にうすい塩酸を加えたとき。','塩素':'金属にうすい塩酸を加えて出るのは水素。塩素は塩酸の電気分解などで出るよ。'},
+  st:['亜鉛・鉄・マグネシウムなどの金属 ＋ うすい塩酸 → 水素','石灰石 ＋ うすい塩酸 → 二酸化炭素','二酸化マンガン ＋ オキシドール → 酸素']},
+ {w:{'水上置換法':'水上置換法は水にとけにくい気体に使う。アンモニアは水に非常によくとけるので使えないよ。','下方置換法':'下方置換法は空気より重い気体に使う。アンモニアは空気より軽いよ。','どれでもよい':'気体の性質（水へのとけやすさ・重さ）で集め方は決まるよ。'},
+  st:['水にとけにくい → 水上置換法','水にとけやすく空気より軽い → 上方置換法（アンモニア）','水にとけやすく空気より重い → 下方置換法（二酸化炭素など）']},
+ {w:{'酸素':'酸素は空気の約21%。いちばん多いのは窒素だよ。','二酸化炭素':'二酸化炭素は空気の約0.04%と、ごくわずかだよ。','アルゴン':'アルゴンは約0.9%。いちばん多いのは窒素。'},
+  st:['空気の成分（体積）','窒素 約78% → 酸素 約21% → アルゴン 約0.9% → 二酸化炭素 約0.04%']}
+],
+'水溶液と濃度':[
+ {w:{'溶媒':'溶媒は、物質をとかしている液体のほう（食塩水なら水）。','溶液':'溶液は、溶質が溶媒にとけた液全体（食塩水そのもの）。','溶解度':'溶解度は、100gの水にとける限度の質量のこと。'},
+  st:['とけている物質 → 溶質（食塩）','とかしている液体 → 溶媒（水）','溶質＋溶媒 → 溶液（食塩水）']},
+ {w:{'25%':'20 ÷ 80 と、水の質量でわってしまったね。わるのは「溶液全体（水＋砂糖）」の質量だよ。','80%':'水の割合を求めてしまったね。濃度は「溶質」の割合だよ。','16%':'わる数がちがうよ。溶液は 80 ＋ 20 ＝ 100g。'},
+  calc:['溶液の質量 ＝ 水 ＋ 砂糖 ＝ 80 ＋ 20 ＝ 100 g','濃度 ＝ 溶質 ÷ 溶液 × 100','20 ÷ 100 × 100','20%']},
+ {w:{'15 g':'15% をそのまま 15g にしてしまったね。200g の 15% を計算しよう。','185 g':'200 − 15 をしてしまったね。15% は「200gの0.15倍」だよ。','13.3 g':'わり算をしてしまったね。溶質の質量は「溶液 × 濃度」のかけ算。'},
+  calc:['溶質の質量 ＝ 溶液の質量 × 濃度','200 × 0.15','30 g'],tip:'15% ＝ 15/100 ＝ 0.15。'},
+ {w:{'時間がたつと下のほうが濃くなる':'水溶液は、時間がたっても濃さはどこも同じ。下が濃くなることはないよ。','必ず無色':'硫酸銅水溶液（青色）のように、色のついた水溶液もあるよ。','にごっている':'にごっているものは水溶液ではないよ。水溶液は透明。'},
+  st:['水溶液の性質','① 透明（色はついていてもよい）','② 濃さはどこも同じ','③ 時間がたっても、とけたものは出てこない']},
+ {w:{'25%':'25 ÷ 100 と、水の質量でわってしまったね。溶液は水＋食塩の 125g。','12.5%':'わる数がちがうよ。溶液は 100 ＋ 25 ＝ 125g。','4%':'100 ÷ 25 と逆にわってしまったね。溶質 ÷ 溶液だよ。'},
+  calc:['溶液 ＝ 100 ＋ 25 ＝ 125 g','25 ÷ 125 × 100','20%'],tip:'「水の質量」と「溶液の質量」をまちがえやすい！ わる数は必ず溶液全体。'}
+],
+'溶解度と再結晶':[
+ {w:{'濃い水溶液':'「濃い」だけでは、限度までとけているとは言えないよ。','過飽和':'過飽和は、限度をこえてとけている特別な状態。限度ちょうどは飽和。','溶媒':'溶媒は物質をとかしている液体（水など）のこと。'},
+  st:['これ以上とけない（限度までとけた）水溶液 → 飽和水溶液','そのときとけている質量 → 溶解度（水100gあたり）']},
+ {w:{'蒸留':'蒸留は、液体を加熱して出た気体を冷やして液体を取り出す方法。','ろ過':'ろ過は、とけていない固体をろ紙でこし分ける方法。','中和':'中和は、酸とアルカリが打ち消し合う反応。'},
+  st:['水溶液を冷やす、または水を蒸発させる','とけきれなくなった物質が結晶として出てくる → 再結晶']},
+ {w:{'硝酸カリウム':'硝酸カリウムは温度が下がると溶解度が大きく下がるので、冷やすとたくさん結晶が出るよ。','ミョウバン':'ミョウバンも冷やすと溶解度が下がり、結晶がよく出るよ。','ホウ酸':'ホウ酸も温度による溶解度の差があるので、冷やすと結晶が出るよ。'},
+  st:['塩化ナトリウムは、温度が変わっても溶解度がほとんど変わらない','だから冷やしても結晶はあまり出ない → 水を蒸発させて取り出す']},
+ {w:{'8 g':'8g は10℃でとけたままでいられる量。出てくる結晶は「とけていた量 − とけていられる量」。','30 g':'30g はとかした全部の量。10℃でも8gはとけたままだよ。','38 g':'30 ＋ 8 とたしてしまったね。ひき算をするよ。'},
+  calc:['とかした量 30 g','10℃でとけていられる量 8 g','出てくる結晶 ＝ 30 − 8','22 g']},
+ {w:{'ろうとの先はビーカーの中央に置く':'ろうとの先は、とがった長いほうをビーカーの壁（内側）につけるよ。液がはねないようにするため。','ろ紙は水でぬらさない':'ろ紙は水でぬらして、ろうとにぴったりつけるよ。','一度に勢いよく注ぐ':'一度に注ぐと、液があふれたりはねたりする。ガラス棒を伝わらせて少しずつ注ぐよ。'},
+  st:['ろ紙を水でぬらしてろうとにつける','ろうとの先の長いほうをビーカーの壁につける','液はガラス棒を伝わらせて少しずつ注ぐ']}
+],
+'状態変化':[
+ {w:{'体積':'体積は変わるよ。粒子の間隔が変わるため。','密度':'密度は「質量 ÷ 体積」。体積が変わるので密度も変わるよ。','粒子の間隔':'状態変化では、まさに粒子の間隔が変わるよ。'},
+  st:['状態変化：固体 ⇄ 液体 ⇄ 気体','粒子の数は変わらない → 質量は変わらない','粒子の間隔が変わる → 体積は変わる']},
+ {w:{'大きくなる':'ふつうの物質は、液体から固体になると粒子がつまって体積が小さくなるよ（水は例外）。','変わらない':'状態が変わると体積は変わるよ。質量は変わらない。','なくなる':'固体になっても物質はなくならないよ。'},
+  st:['ふつうの物質：固体 < 液体 < 気体（体積）','ろうは液体 → 固体で体積が小さくなり、表面の中央がへこむ']},
+ {w:{'小さくなる':'水は例外で、氷になると体積が大きくなるよ。','変わらない':'水が氷になると、体積は約1.1倍に増えるよ。','半分になる':'半分にはならないよ。水は氷になると体積が増える。'},
+  st:['ふつうの物質：固体になると体積が小さくなる','水だけは例外：氷になると体積が大きくなる（だから氷は水に浮く）']},
+ {w:{'再結晶':'再結晶は、水溶液から固体の結晶を取り出す方法。','ろ過':'ろ過は、とけていない固体を液体とこし分ける方法。','中和':'中和は、酸とアルカリが打ち消し合う反応だよ。'},
+  st:['液体を加熱 → 気体にする','その気体を冷やす → 再び液体にして取り出す → 蒸留','沸点のちがいで物質を分けられる（水とエタノールなど）']},
+ {w:{'上がり続ける':'純粋な物質は、とけている間（固体と液体がまざっている間）は温度が一定になるよ。','下がる':'加熱しているので下がることはないよ。とけている間は一定。','上下をくり返す':'上下をくり返すことはないよ。融点で一定になる。'},
+  st:['純粋な物質：とけている間は温度が一定 → その温度が融点','混合物：温度が一定にならない']}
+],
+'光の性質':[
+ {w:{'50°':'90 − 40 をしてしまったね。入射角も反射角も「垂線（面に垂直な線）」からはかるので、同じ 40°。','80°':'40 × 2 にしてしまったね。反射角は入射角と同じだよ。','20°':'40 の半分にしてしまったね。反射角は入射角と等しい。'},
+  st:['入射角・反射角は、鏡の面に垂直な線（垂線）からはかる','反射の法則：入射角 ＝ 反射角','入射角40° → 反射角40°'],tip:'鏡の面からはかった角度と取りちがえないように注意。'},
+ {w:{'屈折角 > 入射角':'それは水やガラスから空気へ出るとき。空気から水に入るときは屈折角のほうが小さいよ。','屈折角 = 入射角':'境界面で光は曲がる（屈折する）ので、ふつうは等しくならないよ。','決まっていない':'空気→水のときは、屈折角 < 入射角 と決まっているよ。'},
+  st:['空気 → 水・ガラス：屈折角 < 入射角（垂線に近づく）','水・ガラス → 空気：屈折角 > 入射角（垂線から遠ざかる）']},
+ {w:{'乱反射':'乱反射は、でこぼこの面で光がいろいろな方向に反射すること。','屈折':'屈折は、光が境界面で曲がって進むこと。すべて反射するのは全反射。','分散':'分散は、光が色ごとに分かれること（プリズムなど）。'},
+  st:['水やガラスから空気へ進むとき','入射角がある角度より大きくなる → 光が空気中に出ず、すべて反射 → 全反射']},
+ {w:{'反射':'反射は、光が面ではね返ること。ストローが折れて見えるのは境界面で曲がるから。','直進':'光がまっすぐ進むだけなら、ストローは折れて見えないよ。','回折':'回折は、波が障害物の後ろに回りこむこと。中学では「屈折」で説明するよ。'},
+  st:['水中のストローから出た光が、水面で曲がる（屈折）','目には、光がまっすぐ来たように見える → 浅く、折れて見える']},
+ {w:{'全反射':'全反射は、水やガラスから空気へ進むとき境界面ですべて反射すること。','屈折':'屈折は、光が境界面で曲がること。','直進':'直進は、光がまっすぐ進む性質のこと。'},
+  st:['でこぼこな面 → 光がいろいろな方向へ反射 → 乱反射','そのおかげで、物はどの方向からでも見える']}
+],
+'凸レンズのはたらき':[
+ {w:{'虚像':'虚像は、レンズをのぞいたときに見える像で、スクリーンにはうつらないよ。','影':'影は光がさえぎられてできる暗い部分。像ではないよ。','残像':'残像は、見たものが目にしばらく残る現象。レンズの像ではないよ。'},
+  st:['実際に光が集まってできる → スクリーンにうつる → 実像','光が集まっていない → スクリーンにうつらない → 虚像']},
+ {w:{'実像':'実像ができるのは、物体を焦点より外側に置いたとき。内側では実像はできないよ。','逆さの像':'焦点の内側の虚像は、物体と同じ向きだよ。','見えない':'レンズをのぞくと、大きく見えるよ（虫めがねと同じ）。'},
+  st:['物体が焦点の外側 → 実像（スクリーンにうつる）','物体が焦点の内側 → 実像はできない → のぞくと同じ向きで大きい虚像'],tip:'虫めがねで物を大きく見るときが、この虚像だよ。'},
+ {w:{'同じ向き':'同じ向きなのは虚像のほう。実像は上下左右が逆になるよ。','上下だけ逆':'実像は上下だけでなく、左右も逆になるよ。','左右だけ逆':'実像は左右だけでなく、上下も逆になるよ。'},
+  st:['実像：上下左右が逆','虚像：物体と同じ向き']},
+ {w:{'物体より大きい':'物体が焦点距離の2倍より内側（焦点との間）にあるとき、像は大きくなるよ。','物体より小さい':'物体が焦点距離の2倍より遠いとき、像は小さくなるよ。','像はできない':'焦点の外側なので実像はできるよ。像ができないのは焦点上に置いたとき。'},
+  st:['焦点距離の2倍より遠い → 小さい実像','ちょうど2倍の位置 → 同じ大きさの実像（像も反対側の2倍の位置）','2倍と焦点の間 → 大きい実像']},
+ {w:{'小さくなり、レンズに近づく':'それは物体をレンズから遠ざけたとき。焦点に近づけると逆になるよ。','大きさは変わらない':'物体の位置が変わると、像の大きさと位置も変わるよ。','すぐに消える':'焦点の上に来るまでは実像はできる。焦点ちょうどで像ができなくなるよ。'},
+  st:['物体を焦点に近づける','→ 実像は大きくなり、レンズから遠ざかる','焦点ちょうど → 像はできない']}
+],
+'音の性質':[
+ {w:{'振動数':'振動数は音の高さに関係するよ。大きさに関係するのは振幅。','音の速さ':'音の速さは、音の大きさでは変わらないよ（空気中で約340m/s）。','波長':'中学では、音の大きさは「振幅」で考えるよ。'},
+  st:['音の大きさ ← 振幅（ふれはば）が大きいほど大きい音','音の高さ ← 振動数が多いほど高い音']},
+ {w:{'振幅':'振幅は音の大きさに関係するよ。高さに関係するのは振動数。','音の速さ':'音の速さは、音の高さでは変わらないよ。','質量':'質量は音の高さの決まり方とは関係ないよ。'},
+  st:['音の高さ ← 振動数（1秒間にふれる回数）','振動数が多い → 高い音、少ない → 低い音']},
+ {w:{'水中':'水中でも音は伝わるよ。空気中より速く伝わる。','鉄の中':'鉄などの固体の中は、音がとても速く伝わるよ。','空気中':'音はふだん空気を伝わって耳にとどいているよ。'},
+  st:['音は物体の振動が、まわりの物質を次々と振動させて伝わる','伝える物質がない真空中では伝わらない']},
+ {w:{'低くなる':'弦を短くすると振動数が多くなるので、音は高くなるよ。','変わらない':'弦の長さを変えると、音の高さは変わるよ。','聞こえなくなる':'短くしても音は聞こえるよ。高くなるだけ。'},
+  st:['弦を 短く・細く・強くはる → 振動数が多い → 高い音','弦を 長く・太く・ゆるく → 振動数が少ない → 低い音']},
+ {w:{'170 m':'340 ÷ 2 とわってしまったね。2秒かかったので、340mの2倍進んでいるよ。','340 m':'340mは1秒で進む距離。2秒かかったので2倍。','1360 m':'340 × 4 になっているよ。かかった時間は2秒。'},
+  calc:['距離 ＝ 速さ × 時間','340 × 2','680 m'],tip:'光はほぼ一瞬でとどくので、音がとどくまでの時間だけで計算するよ。'}
+],
+'力のはたらき':[
+ {w:{'60 N':'600g を 10 でわってしまったね。100g で約1N なので、600g は 600 ÷ 100 ＝ 6N。','0.6 N':'1000 でわってしまったね。100g で 1N だよ。','600 N':'g の数字をそのまま N にしてしまったね。100g で約1N。'},
+  calc:['100 g の物体にはたらく重力 ≒ 1 N','600 ÷ 100','6 N']},
+ {w:{'重さ':'重さ（重力の大きさ）は、月では地球の約6分の1になるよ。','ばねばかりの値':'ばねばかりは重さ（重力）をはかるので、月では値が小さくなるよ。','重力の大きさ':'月の重力は地球の約6分の1なので変わるよ。'},
+  st:['質量：物体そのものの量 → どこではかっても同じ（上皿てんびんではかる）','重さ：物体にはたらく重力の大きさ → 場所で変わる（ばねばかりではかる）']},
+ {w:{'3 cm':'3cm は1Nのときののび。2Nなら2倍のびるよ。','1.5 cm':'2 でわってしまったね。力が2倍なら、のびも2倍。','5 cm':'3 ＋ 2 とたしてしまったね。のびは力に比例するのでかけ算。'},
+  calc:['のびは力の大きさに比例する（フックの法則）','1 N で 3 cm → 2 N では 3 × 2','6 cm']},
+ {w:{'10 Pa':'20 × 0.5 とかけてしまったね。圧力は「力 ÷ 面積」。','20.5 Pa':'20 ＋ 0.5 とたしてしまったね。わり算だよ。','0.025 Pa':'0.5 ÷ 20 と、わる順番が逆。力を面積でわるよ。'},
+  calc:['圧力（Pa）＝ 力（N）÷ 面積（m²）','20 ÷ 0.5','40 Pa'],tip:'0.5 でわる ＝ 2 倍する、と同じ。'},
+ {w:{'接する面積が大きいとき':'面積が大きいと、力が広がるので圧力は小さくなるよ。','物体が軽いとき':'軽いと力（重力）が小さいので、圧力は小さくなるよ。','面積と関係ない':'圧力 ＝ 力 ÷ 面積 なので、面積と大きく関係するよ。'},
+  st:['圧力 ＝ 力 ÷ 面積','同じ力なら、面積が小さいほど圧力は大きい'],tip:'雪の上で、くつよりスキー板のほうがしずまないのはこのため。'}
+],
+'火山':[
+ {w:{'たて状':'たて状（たてをふせた形）は、ねばりけが弱いマグマの火山（マウナロアなど）。','円すい状':'円すい状は、ねばりけが中くらいの火山（富士山など）。','平らな台地':'ねばりけが強いマグマは流れにくいので、平らには広がらないよ。'},
+  st:['ねばりけが強い → 流れにくい → ドーム状（昭和新山など）・白っぽい・爆発的な噴火','ねばりけが中くらい → 円すい状（富士山）','ねばりけが弱い → たて状・黒っぽい・おだやかな噴火']},
+ {w:{'深成岩':'深成岩は、マグマが地下深くでゆっくり冷えてできた岩石。','堆積岩':'堆積岩は、れき・砂・泥などが積もって固まった岩石。マグマからではないよ。','変成岩':'変成岩は中学ではあまり出てこないよ。マグマが急に冷えると火山岩。'},
+  st:['マグマが地表付近で急に冷える → 火山岩（斑状組織）','マグマが地下深くでゆっくり冷える → 深成岩（等粒状組織）']},
+ {w:{'斑晶':'斑晶は、斑状組織の中の大きな鉱物の粒。まわりの細かい部分は石基。','鉱物':'鉱物はマグマが冷えてできた結晶全般のこと。細かい部分の名前は石基。','結晶':'結晶は一般的な言葉。斑状組織の細かい部分は「石基」と呼ぶよ。'},
+  st:['斑状組織（火山岩）','大きな鉱物 → 斑晶','そのまわりの細かい粒やガラス質 → 石基']},
+ {w:{'火山岩':'火山岩は急に冷えてできた岩石（流紋岩・安山岩・玄武岩）。花こう岩は深成岩。','堆積岩':'花こう岩はマグマからできた火成岩。堆積岩ではないよ。','化石':'花こう岩は岩石で、化石ではないよ。'},
+  st:['深成岩：花こう岩・せん緑岩・はんれい岩','火山岩：流紋岩・安山岩・玄武岩'],tip:'深成岩は「かせんはん（花・せん・はん）」と覚えよう。'},
+ {w:{'白っぽい':'白っぽいのは、ねばりけが強いマグマの溶岩。ねばりけが弱いと黒っぽい。','赤い':'冷えて固まった溶岩の色は、白っぽいか黒っぽいかで分けるよ。','透明':'溶岩は透明にはならないよ。'},
+  st:['ねばりけが弱い → 有色鉱物が多い → 黒っぽい','ねばりけが強い → 無色鉱物が多い → 白っぽい']}
+],
+'地震':[
+ {w:{'P波':'P波は先にとどく速い波で、初期微動（小さなゆれ）を起こすよ。','津波':'津波は海底の変動で起こる海の波。主要動の波ではないよ。','表面波だけ':'中学では、主要動はS波によるゆれとして学ぶよ。'},
+  st:['P波（速い）→ 初期微動（はじめの小さなゆれ）','S波（おそい）→ 主要動（あとの大きなゆれ）']},
+ {w:{'短くなる':'遠いほどP波とS波のとどく時間の差が広がるので、長くなるよ。','変わらない':'震源からの距離によって変わるよ。','0になる':'0になるのは震源のすぐ近くの話。遠いほど長くなる。'},
+  st:['初期微動継続時間 ＝ S波がとどく時刻 − P波がとどく時刻','震源から遠いほど差が広がる → 長くなる（距離に比例）']},
+ {w:{'震度':'震度は、ある地点でのゆれの大きさ。地震そのものの規模はマグニチュード。','震央':'震央は、震源の真上の地表の地点のこと。','初期微動':'初期微動は、はじめの小さなゆれのこと。'},
+  st:['マグニチュード：地震そのもののエネルギーの大きさ（1つの地震に1つ）','震度：各地点でのゆれの大きさ（場所によってちがう）']},
+ {w:{'7段階':'最大は震度7だけど、5と6が「弱・強」に分かれているので、全部で10段階だよ。','8段階':'0〜7で8つに見えるけど、5弱・5強・6弱・6強があるので10段階。','12段階':'日本の震度は10段階だよ。'},
+  st:['0・1・2・3・4','5弱・5強・6弱・6強','7','→ 全部で10段階']},
+ {w:{'30秒':'30秒はP波がとどくまでの時間。初期微動継続時間はS波との差だよ。','50秒':'50秒はS波がとどくまでの時間。P波との差を求めよう。','10秒':'計算をもう一度確かめよう。50 − 30 ＝ 20秒。'},
+  calc:['P波がとどく時間：150 ÷ 5 ＝ 30 秒','S波がとどく時間：150 ÷ 3 ＝ 50 秒','初期微動継続時間 ＝ 50 − 30','20 秒']}
+],
+'地層と大地の変化':[
+ {w:{'上の層':'地層は下から順に積もるので、上の層ほど新しいよ（逆転していなければ）。','真ん中の層':'下から積もるので、いちばん古いのは下の層。','どれも同じ':'積もった時期がちがうので、古さもちがうよ。'},
+  st:['地層は下から順に積み重なる','→ ふつう下の層ほど古く、上の層ほど新しい']},
+ {w:{'チャート':'チャートはとてもかたい岩石で、うすい塩酸をかけても気体は出ないよ。','砂岩':'砂岩は砂が固まった岩石で、塩酸をかけても気体は出ないよ。','泥岩':'泥岩は泥が固まった岩石で、塩酸をかけても気体は出ないよ。'},
+  st:['うすい塩酸をかけると二酸化炭素が出る → 石灰岩','塩酸をかけても反応しない・とてもかたい → チャート']},
+ {w:{'冷たく深い海':'サンゴはあたたかく浅い海にすむので、冷たく深い海ではないよ。','湖':'サンゴは海の生物なので、湖ではないよ。','寒い陸地':'サンゴは海の生物。陸地ではないよ。'},
+  st:['示相化石：当時の環境がわかる化石','サンゴ → あたたかくて浅い海','シジミ → 湖や河口','ブナ → やや寒い気候']},
+ {w:{'中生代':'中生代に栄えたのは恐竜やアンモナイト。三葉虫は古生代。','新生代':'新生代の示準化石はビカリアやナウマンゾウ。三葉虫は古生代。','現代':'三葉虫はすでに絶滅しているよ。古生代の生物。'},
+  st:['示準化石：地層ができた時代がわかる化石','古生代：三葉虫・フズリナ','中生代：恐竜・アンモナイト','新生代：ビカリア・ナウマンゾウ']},
+ {w:{'断層':'断層は、大きな力で地層がずれたもの。曲がったものはしゅう曲。','不整合':'不整合は、地層の重なり方が途中で不連続になっているところ。','かぎ層':'かぎ層は、火山灰の層など、地層を比べる目印になる層のこと。'},
+  st:['大きな力で地層が波打つように曲がる → しゅう曲','大きな力で地層がずれる → 断層']}
+]
+};
+</script>
+<script>
 /* ===================== 図（SVG） ===================== */
 const FIG=(()=>{
  const W='viewBox="0 0 320 180" class="fig" role="img"';
@@ -1395,7 +1623,8 @@ function check(){Q.state='done';const {q,opts,u}=Q.cur,it=Q.items[Q.k];const ok=
   if(v===q[1])o.classList.add('ok');else if(+o.dataset.n===Q.sel)o.classList.add('ng')});
  const f=document.getElementById('qFoot');f.className='qfoot '+(ok?'good':'bad');
  document.getElementById('fbh').innerHTML=ok?IC.check+'正解':IC.x+'不正解';
- document.getElementById('fbx').innerHTML=(ok?'':`正解：<b>${fmt(q[1])}</b><br>`)+fmt(q[3]);
+ const XP=(typeof XPL!=='undefined'&&XPL[u.t]&&it.j<u.nb)?XPL[u.t][it.j]:null,mine=opts[Q.sel],br=t=>fmt(t).replace(/\n/g,'<br>');
+ document.getElementById('fbx').innerHTML=ok?fmt(q[3]):(XP?`<div class="why"><span class="whyh">えらんだ「${fmt(mine)}」</span>${br((XP.w&&XP.w[mine])||q[3])}</div><div class="ans">正解：<b>${fmt(q[1])}</b></div><div class="sth">こう考えよう</div>`+(XP.calc?`<div class="calc">${XP.calc.map((x,k)=>/[ぁ-んァ-ヶ一-龯]/.test(x.replace(/[（(][^）)]*[）)]$/,''))?`<div class="cnt">${k?'↓ ':''}${fmt(x)}</div>`:`<div class="ceq">${fmt(x)}</div>`).join('')}</div>`:'')+(XP.st?`<ol class="steps">${XP.st.map(x=>`<li>${fmt(x)}</li>`).join('')}</ol>`:'')+(XP.tip?`<div class="tip">${fmt(XP.tip)}</div>`:''):`正解：<b>${fmt(q[1])}</b><br>`+fmt(q[3]));
  const b=document.getElementById('qBtn');b.className='btn pri';b.textContent='つぎへ';
  if(ok){Q.ok++;Q.combo++;Q.best=Math.max(Q.best,Q.combo);REV=REV.filter(x=>x!==id);sfx('ok',Q.combo)}
  else{Q.combo=0;Q.miss.push({q,u});if(!REV.includes(id))REV.push(id);sfx('ng');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
@@ -1505,5 +1734,101 @@ document.getElementById('inappCp').onclick=function(){var b=this,l=location.href
 <script>/* アクセス解析：購入ボタンのクリックと購入完了を記録（個人は特定しない） */
 window.gcEv=function(p,t,n){n=n||0;if(window.goatcounter&&window.goatcounter.count){try{window.goatcounter.count({path:p,title:t||p,event:true})}catch(e){}}else if(n<20)setTimeout(function(){gcEv(p,t,n+1)},300)};
 document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a[href*="buy.stripe.com"],button[onclick*="goBuy"],a[data-buy]');if(!el)return;var app=location.pathname.split('/')[1]||'top',set=/goBuySet/.test(el.getAttribute('onclick')||'')||/セット/.test(el.textContent||'');gcEv('buy-click/'+app+(set?'/set':'/single'),'購入ボタン '+app+(set?' セット':' 単品'))},true);</script>
+<script>/* 学びのミカタ：つづきから／きょうだい切りかえ／学習のきろく */
+(function(){
+ var APP='science',FAM='chu',SUBJ='理科';
+ var LOGK=APP+'_log_v1',LASTK=APP+'_last_v1';
+ function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+ function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)}
+ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function log(unit,ok,grade){var L=get(LOGK)||[];L.push([today(),String(unit).slice(0,40),ok?1:0,grade||'']);if(L.length>3000)L=L.slice(-3000);put(LOGK,L)}
+ function setLast(o){o.d=today();put(LASTK,o)}
+
+ /* ---- 答えの記録と「前回」の記録（元の関数を包む） ---- */
+ function wrap(name,before,after){var f=window[name];if(typeof f!=='function')return;
+  window[name]=function(){var ctx=before?before.apply(this,arguments):null;var r=f.apply(this,arguments);if(after)try{after(ctx,arguments)}catch(e){}return r}}
+ try{
+ if(FAM==='sho'){
+  wrap('answer',function(btn){try{if(typeof B!=='undefined'&&B&&!B.busy&&B.p)log(B.u.t,(btn.dataset.v!==undefined?btn.dataset.v:String(B.p.o[+btn.dataset.i]))===String(B.p.a),B.u.g+'年')}catch(e){}});
+  wrap('openLesson',null,function(c,a){try{var u=UNITS[a[0]];if(u&&typeof cur!=='undefined'&&cur&&cur.u===u)setLast({id:u.id,t:u.t,g:u.g})}catch(e){}});
+ }else if(FAM==='chu'){
+  wrap('check',function(){try{return Q&&Q.state==='pick'&&Q.sel!==null?{u:Q.cur.u,ok:Q.cur.opts[Q.sel]===Q.cur.q[1]}:null}catch(e){return null}},
+   function(c){if(c)log(c.u.t,c.ok,typeof gName==='function'?gName(c.u.g):'')});
+  wrap('openUnit',null,function(c,a){try{var u=UNITS[a[0]];if(u&&typeof U!=='undefined'&&U===u)setLast({i:u.i,t:u.t,g:typeof gName==='function'?gName(u.g):''})}catch(e){}});
+ }else if(FAM==='kids'){
+  wrap('tap',function(i){try{if(Q&&!Q.lock&&!Q.tries)log(S.n,!!Q.opts[i].ok,'')}catch(e){}});
+  wrap('openStage',null,function(c,a){try{if(typeof S!=='undefined'&&S)setLast({id:S.id,t:S.n})}catch(e){}});
+ }
+ }catch(e){}
+
+ /* ---- 見た目 ---- */
+ var css='.mkf{display:flex;flex-direction:column;gap:8px;margin:8px 0 6px}'+
+ '.mkf-row{display:flex;gap:8px;align-items:center}'+
+ '.mkf-me{display:inline-flex;align-items:center;gap:7px;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:14px;padding:6px 12px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#3c3c3c;cursor:pointer}'+
+ '.mkf-me i{width:12px;height:12px;border-radius:50%;display:inline-block}'+
+ '.mkf-me small{color:#8a8a8a;font-weight:600;font-size:12px}'+
+ '.mkf-cont{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:16px;padding:10px 12px;background:#fff;font:inherit;color:#3c3c3c;cursor:pointer}'+
+ '.mkf-cont .pl{width:38px;height:38px;border-radius:12px;background:#1cb0f6;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}'+
+ '.mkf-cont small{display:block;font-size:12px;color:#8a8a8a;font-weight:700}.mkf-cont b{display:block;font-size:15px;line-height:1.35}'+
+ '.mkf-me:active,.mkf-cont:active{transform:translateY(2px)}'+
+ '.mkf-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:flex-end;justify-content:center}'+
+ '.mkf-sh{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;font-family:"BIZ UDPGothic","Hiragino Sans",sans-serif;color:#3c3c3c}'+
+ '.mkf-sh h3{font-size:18px;margin:0 0 4px}.mkf-sh p{font-size:13px;color:#777;margin:0 0 12px;line-height:1.6}'+
+ '.mkf-p{display:flex;align-items:center;gap:10px;border:2px solid #e5e5e5;border-radius:14px;padding:10px 12px;margin-bottom:8px}'+
+ '.mkf-p.on{border-color:#1cb0f6;background:#ddf4ff}'+
+ '.mkf-p i{width:16px;height:16px;border-radius:50%;flex-shrink:0}'+
+ '.mkf-p input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#3c3c3c;padding:4px 0;border-bottom:1px dashed #ccc}'+
+ '.mkf-p button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}'+
+ '.mkf-use{background:#1cb0f6;color:#fff}.mkf-del{background:#f1f1f1;color:#999}'+
+ '.mkf-btn{display:block;width:100%;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:14px;padding:12px;margin-top:8px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#1899d6;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}'+
+ '.mkf-btn.pri{background:#58cc02;border-color:#58a700;color:#fff}';
+ var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+ var IC_PLAY='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+ function label(p,i){return p.name||((i||0)+1)+'人目'}
+ function render(){
+  var home=document.getElementById('sHome');if(!home)return;
+  var box=document.getElementById('mkf');
+  if(!box){box=document.createElement('div');box.id='mkf';box.className='mkf';var first=home.firstElementChild;
+   if(first&&first.nextSibling)home.insertBefore(box,first.nextSibling);else home.appendChild(box)}
+  var l=MKF.list(),me=MKF.me(),idx=0;l.forEach(function(p,i){if(p.id===me.id)idx=i});
+  var h='<div class="mkf-row"><button class="mkf-me" onclick="MKFopen()"><i style="background:'+me.c+'"></i>'+esc(label(me,idx))+' <small>'+(me.name?'きりかえ':'なまえ・きょうだい')+'</small></button></div>';
+  var last=get(LASTK);
+  if(last&&last.t&&today()-(last.d||0)<=30){
+   var sub=FAM==='sho'?(last.g+'ねんせい・'):FAM==='chu'&&last.g?(last.g+'・'):'';
+   h+='<button class="mkf-cont" onclick="MKFcont()"><span class="pl">'+IC_PLAY+'</span><span><small>'+(FAM==='chu'?'前回のつづき':'つづきから')+'</small><b>'+esc(sub+last.t)+'</b></span></button>';
+  }
+  box.innerHTML=h;
+ }
+ window.MKFcont=function(){var last=get(LASTK);if(!last)return;
+  if(FAM==='sho'&&typeof openLesson==='function')openLesson(last.id);
+  else if(FAM==='chu'&&typeof openUnit==='function')openUnit(last.i);
+  else if(FAM==='kids'&&typeof openStage==='function')openStage(last.id)};
+ window.MKFopen=function(){
+  var l=MKF.list(),c=MKF.cur();
+  var ov=document.createElement('div');ov.className='mkf-ov';ov.id='mkfOv';
+  ov.onclick=function(e){if(e.target===ov)ov.remove()};
+  var rows=l.map(function(p,i){return '<div class="mkf-p '+(p.id===c?'on':'')+'"><i style="background:'+p.c+'"></i>'+
+   '<input value="'+esc(p.name)+'" placeholder="'+(i+1)+'人目のなまえ" maxlength="10" onchange="MKF.rename(\''+p.id+'\',this.value.trim())">'+
+   (p.id===c?'<span style="font-size:12px;color:#1899d6;font-weight:700">つかっている</span>':'<button class="mkf-use" onclick="MKF.use(\''+p.id+'\')">つかう</button>')+
+   (p.id!=='p1'?'<button class="mkf-del" onclick="MKFdel(\''+p.id+'\')">けす</button>':'')+'</div>'}).join('');
+  ov.innerHTML='<div class="mkf-sh"><h3>だれが つかう？</h3><p>きょうだいで使うときは、子どもごとに分けると、進み具合やきろくが別々に残ります。なまえをタップすると変えられます。</p>'+rows+
+   (l.length<5?'<button class="mkf-btn" onclick="MKFadd()">＋ 子どもを ついか</button>':'')+
+   '<a class="mkf-btn" href="https://manabino-mikata.com/portal/report.html">おうちの方へ：学習のきろくを見る</a>'+
+   '<button class="mkf-btn pri" onclick="MKFdone()">とじる</button></div>';
+  document.body.appendChild(ov)};
+ window.MKFdone=function(){var o=document.getElementById('mkfOv');if(o){o.querySelectorAll('input').forEach(function(x){x.blur()});o.remove()}render()};
+ window.MKFadd=function(){var n=window.prompt('子どものなまえ（ニックネームでOK）','');if(n===null)return;n=n.trim().slice(0,10);
+  var p=MKF.add(n);if(window.confirm((n||'あたらしい子')+' に切りかえますか？'))MKF.use(p.id);else{MKFdone();MKFopen()}};
+ window.MKFdel=function(id){var p=MKF.list().filter(function(x){return x.id===id})[0];
+  if(!window.confirm((p&&p.name||'この子')+' の進み具合と記録を、この端末からけします。もとにもどせません。よろしいですか？'))return;
+  var wasCur=MKF.cur()===id;MKF.remove(id);if(wasCur)location.reload();else{MKFdone();MKFopen()}};
+
+ wrap('renderHome',null,function(){render()});
+ if(document.readyState!=='loading')render();else document.addEventListener('DOMContentLoaded',render);
+ setTimeout(render,300);
+})();
+</script>
 </body>
 </html>
